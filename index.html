@@ -2812,6 +2812,18 @@ $('todayReload').onclick=()=>loadLoginInfo();
 $('logonOffline').onclick=()=>{offlineMode=true;me=null;$('offlineBar').hidden=false;enterApp('記録なしで使用中です（通信できないため、誰が照合したかは残りません）。');};
 if(DIAL_API){$('badge').textContent='読み取りは端末内・照合記録は共有シートへ';showLogon('');}
 else{$('logon').hidden=true;}
+// ポータルの通行証（#sso=）。読んだら住所から消す。ほかの読み込みが終わってからログオンする
+{const t=/[#&]sso=([^&]+)/.exec(location.hash);
+ if(t){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(DIAL_API)setTimeout(()=>ssoLogon(decodeURIComponent(t[1])),0);}}
+async function ssoLogon(ticket){
+ $('logonBtn').disabled=true;$('logonError').textContent='ポータルからログオンしています…';
+ const r=await callApi('sso',{ticket},'');$('logonBtn').disabled=false;
+ if(!r.ok){$('logonError').textContent=r.error||'通行証が使えません。ここでログオンしてください';if(r.network)$('logonOffline').hidden=false;return;}
+ try{localStorage.setItem('dial-last-staff',r.name)}catch(e){}
+ $('logonError').textContent='';me={name:r.name,token:r.token,isAdmin:r.isAdmin};offlineMode=false;$('offlineBar').hidden=true;
+ enterApp('');
+}
 showPending();
 
 // --- 終了ボタンとシープリン（2026-11-06 R6.1）
