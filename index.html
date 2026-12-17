@@ -3098,7 +3098,7 @@ let qpList=[],qpCur=null,qpSelId=null,qpSelField=null,qpSeq=1,qpScale=1,qpDirty=
 const qpMsg=t=>{$('qpMsg').textContent=t;};
 const qpHalf=v=>Math.round(v*2)/2;
 const qpClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-function qpNewPlate(){const d=drugs[0];return {id:qpSeq++,print:true,name:'',mobility:'独歩',infection:'〇',access:'',gtin:catalog[0]?.gtin||'',drugGtin:d?.gtin||'',drugText:d?.short||'',extra:'',comments:[],styles:JSON.parse(JSON.stringify(qpCur?.styles||{})),issued:Date.now()};}
+function qpNewPlate(){const d=drugs[0];return {id:qpSeq++,print:true,name:'',mobility:'独歩',infection:'',access:'',gtin:catalog[0]?.gtin||'',drugGtin:d?.gtin||'',drugText:d?.short||'',extra:'',comments:[],styles:JSON.parse(JSON.stringify(qpCur?.styles||{})),issued:Date.now()};}
 function qpProductText(gtin){const hit=Object.values(PlateMap.products).find(v=>v[0]===gtin);if(hit)return hit[2];const p=catalog.find(x=>x.gtin===gtin);return p?p.name.replace(/ eco$/,''):'';}
 const QP_NONE='__none';
 function qpBlue(p){return !qpGreen(p)&&/フサン/.test(p.drugText||'');}
@@ -3264,7 +3264,7 @@ $('qpOpen').onchange=async e=>{
   if(data.plates.length>300)throw Error('名札が多すぎます（300枚まで）。');
   if(qpDirty&&qpList.some(p=>p.name.trim())&&!confirm('いまの一覧は保存されていません。ファイルの内容に入れ替えますか？'))return;
   const list=data.plates.map(r=>{const p=qpNewPlate();
-   Object.assign(p,{print:r.print!==false,name:qpStr(r.name,24),mobility:['独歩','護送','担送',''].includes(r.mobility)?r.mobility:'',infection:['〇','☆',''].includes(r.infection)?r.infection:'〇',access:qpStr(r.access,30),gtin:qpStr(r.gtin,14),drugGtin:qpStr(r.drugGtin,14),drugText:qpStr(r.drugText,24),extra:qpStr(r.extra,60)});
+   Object.assign(p,{print:r.print!==false,name:qpStr(r.name,24),mobility:['独歩','護送','担送',''].includes(r.mobility)?r.mobility:'',infection:['〇','☆',''].includes(r.infection)?r.infection:'',access:qpStr(r.access,30),gtin:qpStr(r.gtin,14),drugGtin:qpStr(r.drugGtin,14),drugText:qpStr(r.drugText,24),extra:qpStr(r.extra,60)});
    p.comments=(Array.isArray(r.comments)?r.comments.slice(0,30):[]).map(c=>({id:qpSeq++,text:qpStr(c?.text,200,true),x:qpNum(c?.x,0,QP.W-3,8),y:qpNum(c?.y,0,QP.H-3,1),font:QP_FONTS.some(f=>f[0]===c?.font)?c.font:QP_FONTS[0][0],pt:qpNum(c?.pt,6,120,Number.isFinite(c?.size)?Math.round(qpClamp(c.size,3,30)/QP_PT):17),bold:!!c?.bold,italic:!!c?.italic,box:!!c?.box,color:QP_COLORS.some(x=>x[1]===c?.color)?c.color:'#000000'}));
    p.styles={};for(const key of Object.keys(QP_DEF)){const o=r.styles?.[key];if(!o||typeof o!=='object')continue;p.styles[key]={font:QP_FONTS.some(f=>f[0]===o.font)?o.font:QP_FONTS[0][0],pt:qpNum(o.pt,6,120,QP_DEF[key].pt),bold:!!o.bold,italic:!!o.italic,color:QP_COLORS.some(x=>x[1]===o.color)?o.color:'#000000'};}
    return p;});
